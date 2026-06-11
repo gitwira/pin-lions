@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pin Lions - CSV Editor</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#F4F6FA;color:#111827;font-size:14px}
+
+/* ── TOP HEADER ── */
+.top-header{background:#fff;border-bottom:1px solid #E5E7EB;padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.logo-area{display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#E60023,#ad081b);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:900;flex-shrink:0}
+.logo-text h1{font-size:14px;font-weight:700;color:#111827;line-height:1.2}
+.logo-text p{font-size:10.5px;color:#9CA3AF}
+.header-right{display:flex;align-items:center;gap:8px}
+.btn-theme{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:6px;border:1px solid #E5E7EB;background:#fff;color:#6B7280;font-size:11.5px;font-weight:500;cursor:pointer;transition:all .15s}
+.btn-theme:hover{background:#F3F4F6;color:#374151}
+.row-badge{background:#F3F4F6;border:1px solid #E5E7EB;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;color:#6B7280}
+
+/* ── SUB HEADER ── */
+.sub-header{background:#fff;border-bottom:1px solid #E5E7EB;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.sub-header-left h2{font-size:13.5px;font-weight:700;color:#111827}
+.sub-header-left p{font-size:11px;color:#9CA3AF;margin-top:1px}
+.action-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;white-space:nowrap;transition:all .15s}
+.btn-primary{background:#E60023;color:#fff}
+.btn-primary:hover{background:#c4001d}
+.btn-green{background:#16A34A;color:#fff}
+.btn-green:hover{background:#15803D}
+.btn-blue{background:#2563EB;color:#fff}
+.btn-blue:hover{background:#1D4ED8}
+.btn-purple{background:#7C3AED;color:#fff}
+.btn-purple:hover{background:#6D28D9}
+.btn-ghost{background:transparent;color:#374151;border:1.5px solid #D1D5DB}
+.btn-ghost:hover{background:#F3F4F6}
+.btn-danger{background:transparent;color:#EF4444;border:1.5px solid #FCA5A5}
+.btn-danger:hover{background:#FFF1F2}
+
+/* ── TOOL BARS ── */
+.tool-section{background:#fff;border-bottom:1px solid #E5E7EB}
+.tool-bar{padding:8px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #F1F5F9}
+.tool-bar:last-child{border-bottom:none}
+.tool-label{font-size:11.5px;font-weight:700;color:#374151;white-space:nowrap;min-width:100px;display:flex;align-items:center;gap:5px}
+.tool-label .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dot-red{background:#E60023}
+.dot-blue{background:#3B82F6}
+.dot-green{background:#16A34A}
+.tool-input{border:1px solid #E5E7EB;border-radius:6px;padding:5px 10px;font-size:12px;font-family:inherit;outline:none;color:#1F2937;background:#fff;transition:border-color .15s}
+.tool-input:focus{border-color:#93C5FD;box-shadow:0 0 0 2px rgba(147,197,253,.2)}
+.tool-note{font-size:10.5px;color:#10B981;font-weight:500;margin-left:4px;transition:opacity .3s}
+
+/* ── VALIDATION BAR ── */
+.val-bar{padding:7px 20px;background:#FEF3C7;border-bottom:1px solid #FDE68A;display:none;align-items:center;gap:6px;font-size:11.5px;color:#92400E}
+.val-bar.show{display:flex}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;padding:14px 20px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:10px;border:1px solid #E5E7EB;overflow:hidden;min-width:900px}
+thead tr{background:linear-gradient(to bottom,#F8FAFC,#F1F5F9)}
+th{padding:9px 10px;text-align:left;font-size:10px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #E5E7EB;white-space:nowrap}
+td{border-bottom:1px solid #F1F5F9;vertical-align:top;padding:5px 7px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFBFF}
+tr.row-error td{background:#FFF5F5}
+tr.row-error:hover td{background:#FFEFEF}
+.rn-cell{width:52px;padding:6px 4px;text-align:center}
+.row-num{font-size:10px;color:#D1D5DB;display:block;font-weight:600}
+.btn-del{background:none;border:none;cursor:pointer;color:#FCA5A5;font-size:13px;padding:0;line-height:1;display:block;margin:3px auto 0;transition:color .15s}
+.btn-del:hover{color:#E11D48}
+.cell-input{width:100%;border:none;background:transparent;font-family:inherit;font-size:12px;color:#1F2937;outline:none;resize:none;padding:3px 5px;border-radius:4px;transition:background .1s;line-height:1.5}
+.cell-input:focus{background:#EFF6FF;box-shadow:0 0 0 1.5px #BFDBFE}
+.cell-input.invalid{background:#FFF1F2;box-shadow:0 0 0 1.5px #FCA5A5}
+.char-count{font-size:10px;text-align:right;color:#E2E8F0;margin-top:1px}
+.char-count.warn{color:#F59E0B}
+.char-count.over{color:#EF4444;font-weight:600}
+.desc-wrap{position:relative}
+.desc-wrap textarea.cell-input{min-height:52px;max-height:100px}
+.empty-state{text-align:center;padding:52px 20px;color:#9CA3AF;font-size:13px}
+.empty-state .empty-icon{font-size:36px;margin-bottom:10px}
+.empty-state strong{color:#6B7280}
+
+/* ── TOAST ── */
+.save-toast{position:fixed;bottom:20px;right:20px;background:#111827;color:#fff;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:500;opacity:0;transform:translateY(8px);transition:all .22s;pointer-events:none;z-index:999;display:flex;align-items:center;gap:6px}
+.save-toast.show{opacity:1;transform:translateY(0)}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:14px;padding:24px;width:min(440px,92vw);box-shadow:0 24px 64px rgba(0,0,0,.18)}
+.modal-header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.modal-header h3{font-size:15px;font-weight:700}
+.modal p{font-size:12px;color:#6B7280;margin-bottom:12px}
+.modal textarea{width:100%;border:1px solid #E5E7EB;border-radius:7px;padding:10px;font-family:inherit;font-size:12px;resize:vertical;min-height:120px;outline:none;transition:border-color .15s}
+.modal textarea:focus{border-color:#93C5FD;box-shadow:0 0 0 2px rgba(147,197,253,.2)}
+.modal-file-btn{padding:7px 14px;border:1.5px dashed #D1D5DB;border-radius:7px;background:#F9FAFB;font-size:12px;cursor:pointer;margin-bottom:10px;width:100%;color:#6B7280;font-family:inherit;transition:all .15s;display:block;text-align:center}
+.modal-file-btn:hover{border-color:#93C5FD;background:#EFF6FF;color:#2563EB}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.modal-btns button{padding:7px 16px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+.modal-cancel{background:#F3F4F6;color:#374151}
+.modal-cancel:hover{background:#E5E7EB}
+.modal-confirm{background:#7C3AED;color:#fff}
+.modal-confirm:hover{background:#6D28D9}
+
+/* ── FOOTER NOTE ── */
+.footer-note{padding:6px 20px 14px;font-size:11px;color:#CBD5E1}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .top-header{padding:0 12px}
+  .sub-header,.tool-bar,.table-wrap{padding-left:12px;padding-right:12px}
+  .tool-label{min-width:unset;width:100%}
+  .sub-header-left h2{font-size:12.5px}
+}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#F1F5F9}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:99px}
+</style>
+</head>
+<body>
+
+<!-- IMPORT MODAL -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal" style="width:min(560px,95vw)">
+    <div class="modal-header"><span style="font-size:20px">📂</span><h3>Import CSV</h3></div>
+    <p>Format kolom apapun didukung. Paste CSV atau pilih file — sistem akan mendeteksi kolom secara otomatis.</p>
+    <input type="file" id="fileInput" accept=".csv" style="display:none">
+    <button class="modal-file-btn" onclick="document.getElementById('fileInput').click()">📁 Pilih File .csv</button>
+    <textarea id="csvPaste" placeholder="Paste CSV di sini. Contoh format yang didukung:&#10;Title,Description,Media URL,Link,Board,Keywords" oninput="previewMapping()" style="min-height:100px"></textarea>
+    <div id="mappingWrap" style="display:none;margin-top:10px">
+      <div style="font-size:11.5px;font-weight:600;color:#374151;margin-bottom:6px;display:flex;align-items:center;gap:6px">
+        <span style="background:#ECFDF5;color:#16A34A;border-radius:4px;padding:1px 7px;font-size:10px;font-weight:700">PREVIEW</span>
+        Pemetaan Kolom CSV ke Editor
+      </div>
+      <div style="border:1px solid #E5E7EB;border-radius:8px;overflow:hidden">
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px">
+          <thead>
+            <tr style="background:#F8FAFC">
+              <th style="padding:6px 10px;text-align:left;color:#6B7280;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #E5E7EB">Kolom di CSV</th>
+              <th style="padding:6px 4px;border-bottom:1px solid #E5E7EB"></th>
+              <th style="padding:6px 10px;text-align:left;color:#6B7280;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #E5E7EB">Field Editor</th>
+              <th style="padding:6px 10px;text-align:left;color:#6B7280;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #E5E7EB">Status</th>
+            </tr>
+          </thead>
+          <tbody id="mappingBody"></tbody>
+        </table>
+      </div>
+      <div id="mappingNote" style="font-size:11px;color:#6B7280;margin-top:6px"></div>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeImport()">Batal</button>
+      <button class="modal-confirm" id="importConfirmBtn" onclick="doImport()" disabled style="opacity:.5;cursor:not-allowed">Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- MERGE MODAL -->
+<div class="modal-overlay" id="mergeModal">
+  <div class="modal" style="width:min(620px,96vw)">
+    <div class="modal-header"><span style="font-size:20px">🔀</span><h3>Merge Dua CSV</h3></div>
+    <p style="margin-bottom:4px">Gabungkan output <strong>Skill 1</strong> (Title/Desc/Link/Keywords) dengan <strong>Skill 2</strong> (Media URL) berdasarkan urutan baris yang sama.</p>
+    <p style="font-size:11px;color:#9CA3AF;margin-bottom:12px">Kolom yang kosong/placeholder di satu CSV akan diisi dari CSV lainnya. Jika keduanya berisi nilai, CSV yang dipilih sebagai <em>prioritas</em> yang menang.</p>
+
+    <!-- Slot A -->
+    <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px">
+        <div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px;display:flex;align-items:center;gap:5px">
+          <span style="background:#EFF6FF;color:#2563EB;border-radius:4px;padding:1px 8px;font-size:10px;font-weight:700">CSV A</span>
+          Skill 1 — Title / Desc / Link
+        </div>
+        <input type="file" id="mergeFileA" accept=".csv" style="display:none">
+        <button class="modal-file-btn" onclick="document.getElementById('mergeFileA').click()" style="margin-bottom:5px">📁 Pilih File A</button>
+        <textarea id="mergePasteA" placeholder="Atau paste CSV A di sini…" oninput="mergeLiveCheck()"
+          style="width:100%;border:1px solid #E5E7EB;border-radius:7px;padding:8px;font-size:11px;font-family:inherit;resize:vertical;min-height:80px;outline:none;color:#374151"></textarea>
+        <div id="mergeStatusA" style="font-size:10.5px;margin-top:3px;color:#9CA3AF"></div>
+      </div>
+      <div style="flex:1;min-width:220px">
+        <div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px;display:flex;align-items:center;gap:5px">
+          <span style="background:#F5F3FF;color:#7C3AED;border-radius:4px;padding:1px 8px;font-size:10px;font-weight:700">CSV B</span>
+          Skill 2 — Media URL
+        </div>
+        <input type="file" id="mergeFileB" accept=".csv" style="display:none">
+        <button class="modal-file-btn" onclick="document.getElementById('mergeFileB').click()" style="margin-bottom:5px">📁 Pilih File B</button>
+        <textarea id="mergePasteB" placeholder="Atau paste CSV B di sini…" oninput="mergeLiveCheck()"
+          style="width:100%;border:1px solid #E5E7EB;border-radius:7px;padding:8px;font-size:11px;font-family:inherit;resize:vertical;min-height:80px;outline:none;color:#374151"></textarea>
+        <div id="mergeStatusB" style="font-size:10.5px;margin-top:3px;color:#9CA3AF"></div>
+      </div>
+    </div>
+
+    <!-- Priority -->
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <span style="font-size:11.5px;font-weight:600;color:#374151;white-space:nowrap">Prioritas jika konflik:</span>
+      <label style="display:flex;align-items:center;gap:4px;font-size:11.5px;cursor:pointer">
+        <input type="radio" name="mergePriority" value="A" checked> CSV A
+      </label>
+      <label style="display:flex;align-items:center;gap:4px;font-size:11.5px;cursor:pointer">
+        <input type="radio" name="mergePriority" value="B"> CSV B
+      </label>
+      <span style="font-size:10.5px;color:#9CA3AF">(berlaku hanya bila kedua CSV punya nilai di kolom yang sama)</span>
+    </div>
+
+    <!-- Result preview -->
+    <div id="mergePreviewWrap" style="display:none;background:#F8FAFC;border:1px solid #E5E7EB;border-radius:8px;padding:10px;margin-bottom:10px;font-size:11px;color:#374151">
+      <div id="mergePreviewText"></div>
+    </div>
+
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeMerge()">Batal</button>
+      <button class="modal-confirm" id="mergeConfirmBtn" onclick="doMerge()" disabled style="opacity:.5;cursor:not-allowed;background:#7C3AED">🔀 Merge &amp; Load</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOP HEADER -->
+<header class="top-header">
+  <div class="logo-area">
+    <div class="logo-icon">P</div>
+    <div class="logo-text">
+      <h1>Pin Lions Pin Creator</h1>
+      <p>AI-powered Pinterest pin creation</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="row-badge" id="rowBadge">0 pins</span>
+    <button class="btn-theme" onclick="toggleTheme()"><span id="themeIco">🌙</span> <span id="themeLabel">Dark</span></button>
+  </div>
+</header>
+
+<!-- SUB HEADER -->
+<div class="sub-header">
+  <div class="sub-header-left">
+    <h2>CSV Editor — Review &amp; Edit Pinterest Bulk Upload</h2>
+    <p>Edit semua kolom. Perubahan tersimpan otomatis di browser.</p>
+  </div>
+  <div class="action-btns">
+    <button class="btn btn-purple" onclick="openImport()">📂 Import</button>
+    <button class="btn" style="background:#7C3AED;color:#fff" onclick="openMerge()">🔀 Merge CSV</button>
+    <button class="btn btn-blue" onclick="addRow()">＋ Add Row</button>
+    <button class="btn btn-green" onclick="exportCSV()">⬇ Export CSV</button>
+    <button class="btn btn-danger" onclick="clearAll()">🗑 Hapus Semua</button>
+  </div>
+</div>
+
+<!-- TOOL BARS -->
+<div class="tool-section">
+
+  <!-- Schedule Bar -->
+  <div class="tool-bar">
+    <span class="tool-label"><span class="dot dot-red"></span>Auto-Schedule</span>
+    <label style="font-size:11.5px;color:#6B7280;white-space:nowrap">Mulai:</label>
+    <input type="datetime-local" id="startDt" value="2026-07-01T08:00" class="tool-input" style="font-size:11.5px">
+    <label style="font-size:11.5px;color:#6B7280;white-space:nowrap">Frekuensi:</label>
+    <select id="freqSel" class="tool-input" style="cursor:pointer">
+      <option value="">— Pilih frekuensi —</option>
+      <option value="3">3x Sehari (08:00 · 14:00 · 20:00)</option>
+      <option value="5">5x Sehari (07:00 · 10:00 · 13:00 · 17:00 · 21:00)</option>
+      <option value="10">10x Sehari (06:00 – 22:00)</option>
+    </select>
+    <button class="btn btn-primary" onclick="autoSchedule()">⚡ Terapkan ke Semua</button>
+    <span style="font-size:10.5px;color:#CBD5E1">Engagement data Pinterest 2026</span>
+  </div>
+
+  <!-- Board Bar -->
+  <div class="tool-bar">
+    <span class="tool-label"><span class="dot dot-red"></span>Pinterest Board</span>
+    <input type="text" id="globalBoard" placeholder="Nama board Pinterest…"
+      class="tool-input" style="flex:1;min-width:140px;max-width:300px"
+      onkeydown="if(event.key==='Enter')applyBoardAll()">
+    <button class="btn btn-primary" onclick="applyBoardAll()">📌 Terapkan ke Semua</button>
+    <button class="btn btn-ghost" onclick="applyBoardEmpty()">Kosong Saja</button>
+    <span class="tool-note" id="boardNote" style="opacity:0"></span>
+  </div>
+
+  <!-- Link Bar -->
+  <div class="tool-bar" style="align-items:flex-start;flex-direction:column;gap:10px;padding-top:10px;padding-bottom:10px">
+
+    <!-- Row 1: Base URL + bulk actions -->
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%">
+      <span class="tool-label"><span class="dot dot-blue"></span>Destination Link</span>
+      <input type="text" id="globalLink" placeholder="https://yourblog.com/artikel-slug"
+        class="tool-input" style="flex:1;min-width:160px;max-width:380px">
+      <button class="btn btn-blue" onclick="applyLinkAll()">🔗 Terapkan ke Semua</button>
+      <button class="btn btn-ghost" onclick="applyLinkEmpty()">Kosong Saja</button>
+      <button class="btn btn-danger" onclick="clearAllLinks()" style="padding:6px 10px" title="Hapus semua link">✕ Hapus Semua</button>
+    </div>
+
+    <!-- Row 2: UTM Generator -->
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;padding-left:108px">
+      <span style="font-size:11px;font-weight:600;color:#6B7280;white-space:nowrap;display:flex;align-items:center;gap:4px">
+        <span style="background:#EFF6FF;color:#2563EB;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700;letter-spacing:.3px">UTM</span>
+        Auto-vary link (cegah duplikat):
+      </span>
+      <input type="text" id="utmCampaign" placeholder="slug kampanye (e.g. cargo1)"
+        class="tool-input" style="min-width:130px;max-width:180px;font-size:11.5px"
+        title="utm_campaign — nama slug artikel/kampanye, tanpa spasi">
+      <select id="utmContent" class="tool-input" style="font-size:11.5px;cursor:pointer;min-width:130px" title="Format utm_content per pin">
+        <option value="pin">pin1, pin2, pin3…</option>
+        <option value="img">img1, img2, img3…</option>
+        <option value="post">post1, post2…</option>
+      </select>
+      <button class="btn" style="background:#EFF6FF;color:#2563EB;border:1.5px solid #BFDBFE;font-size:11.5px" onclick="applyUTMLinks()">⚡ Generate &amp; Terapkan UTM</button>
+      <span style="font-size:10.5px;color:#94A3B8">
+        Hasil: <code id="utmPreview" style="font-size:10px;color:#3B82F6;background:#F0F9FF;padding:1px 5px;border-radius:3px">?utm_source=pinterest&utm_medium=pin&utm_campaign=…&utm_content=pin1</code>
+      </span>
+    </div>
+
+    <span class="tool-note" id="linkNote" style="opacity:0;padding-left:108px"></span>
+  </div>
+
+</div>
+
+<!-- VALIDATION BAR -->
+<div class="val-bar" id="valBar">⚠️ <span id="valMsg"></span></div>
+
+<!-- TABLE -->
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th class="rn-cell">#</th>
+        <th style="min-width:160px">Title <span style="color:#EF4444">*</span></th>
+        <th style="min-width:200px">Description</th>
+        <th style="min-width:130px">Media URL <span style="color:#EF4444">*</span></th>
+        <th style="min-width:120px">Link</th>
+        <th style="min-width:130px">Pinterest Board <span style="color:#EF4444">*</span></th>
+        <th style="min-width:175px">Publish Date</th>
+        <th style="min-width:90px">Thumbnail</th>
+        <th style="min-width:140px">Keywords</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+<div class="footer-note"><span style="color:#EF4444">*</span> Wajib diisi &nbsp;·&nbsp; Title maks 100 karakter &nbsp;·&nbsp; Deskripsi maks 500 karakter</div>
+
+<div class="save-toast" id="saveToast"><span>✓</span> <span id="toastMsg">Tersimpan otomatis</span></div>
+
+<script>
+const FREQ_SLOTS = {
+  "3":  [480,840,1200],
+  "5":  [420,600,780,1020,1260],
+  "10": [360,480,600,720,840,960,1080,1200,1260,1320]
+};
+
+let rows = [];
+try {
+  const saved = localStorage.getItem('pl_csv_v3');
+  rows = saved ? JSON.parse(saved) : getSample();
+} catch(e) { rows = getSample(); }
+
+function getSample(){
+  return [
+    {title:'10 Easy Healthy Breakfast Ideas',desc:'Start your morning right with these quick and nutritious breakfast recipes.',media:'https://example.com/photo1.jpg',link:'https://example.com/breakfast',board:'',date:'2026-07-01T08:00:00',thumb:'',keywords:'healthy, breakfast, easy recipes'},
+    {title:'Minimalist Living Room Decor',desc:'Transform your living space into a serene minimalist haven.',media:'https://example.com/photo2.jpg',link:'https://example.com/decor',board:'',date:'2026-07-01T14:00:00',thumb:'',keywords:'minimalist, decor, interior'},
+    {title:'Summer Outfit Ideas 2026',desc:'Stay stylish all summer with these trendy outfit ideas.',media:'https://example.com/photo3.jpg',link:'https://example.com/fashion',board:'',date:'',thumb:'',keywords:'summer, fashion, outfit'},
+  ];
+}
+
+function newRow(){ return {title:'',desc:'',media:'',link:'',board:'',date:'',thumb:'',keywords:''}; }
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function render(){
+  const tb = document.getElementById('tableBody');
+  tb.innerHTML = '';
+  document.getElementById('rowBadge').textContent = rows.length + (rows.length===1?' pin':' pins');
+
+  if(rows.length === 0){
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td colspan="9" class="empty-state">' +
+      '<div class="empty-icon">📋</div>' +
+      'Tabel kosong. Klik <strong>＋ Add Row</strong> untuk menambah baris atau <strong>📂 Import</strong> untuk memuat data.' +
+      '</td>';
+    tb.appendChild(tr);
+    document.getElementById('valBar').classList.remove('show');
+    return;
+  }
+
+  rows.forEach(function(r, i){
+    const titleOk = r.title && r.title.length <= 100;
+    const mediaOk = r.media && /^https?:\/\//i.test(r.media);
+    const boardOk = r.board && r.board.trim() !== '';
+    const descLen = (r.desc || '').length;
+    const rowErr  = !titleOk || !mediaOk || !boardOk;
+    const titleLen = (r.title||'').length;
+    const tcWarn   = titleLen > 90 ? ' warn' : '';
+    const tcOver   = titleLen >= 100 ? ' over' : '';
+    const dcWarn   = descLen > 450 ? ' warn' : '';
+    const dcOver   = descLen >= 500 ? ' over' : '';
+
+    const tr = document.createElement('tr');
+    if(rowErr) tr.classList.add('row-error');
+
+    tr.innerHTML =
+      '<td class="rn-cell">' +
+        '<span class="row-num">'+(i+1)+'</span>' +
+        '<button class="btn-del" onclick="delRow('+i+')" title="Hapus baris">✕</button>' +
+      '</td>' +
+      '<td>' +
+        '<input class="cell-input'+(titleOk?'':' invalid')+'" value="'+esc(r.title)+'" maxlength="100" '+
+          'oninput="save('+i+',\'title\',this.value)">' +
+        '<div class="char-count'+tcWarn+tcOver+'">'+titleLen+'/100</div>' +
+      '</td>' +
+      '<td>' +
+        '<div class="desc-wrap">' +
+          '<textarea class="cell-input" rows="3" maxlength="500" '+
+            'oninput="save('+i+',\'desc\',this.value)">'+esc(r.desc)+'</textarea>' +
+        '</div>' +
+        '<div class="char-count'+dcWarn+dcOver+'">'+descLen+'/500</div>' +
+      '</td>' +
+      '<td><input class="cell-input'+(mediaOk?'':' invalid')+'" value="'+esc(r.media)+'" '+
+        'placeholder="https://…" style="font-size:11px;color:#6B7280" '+
+        'oninput="save('+i+',\'media\',this.value)"></td>' +
+      '<td><input class="cell-input" id="link_'+i+'" '+
+        'placeholder="https://…" style="font-size:11px;color:#3B82F6" '+
+        'oninput="save('+i+',\'link\',this.value)"></td>' +
+      '<td>' +
+        '<input class="cell-input'+(boardOk?'':' invalid')+'" id="board_'+i+'" '+
+          'placeholder="Nama Board" oninput="save('+i+',\'board\',this.value)">' +
+        '<div style="font-size:10px;color:#CBD5E1;padding:1px 5px">Contoh: Outfit Ideas</div>' +
+      '</td>' +
+      '<td>' +
+        '<input type="datetime-local" class="cell-input" style="font-size:11px;color:#374151" '+
+          'value="'+(r.date ? r.date.slice(0,16) : '')+'" '+
+          'onchange="save('+i+',\'date\',this.value ? this.value+\':00\' : \'\')">' +
+        (r.date
+          ? '<div style="font-size:10px;color:#9CA3AF;padding:2px 4px">'+fmtDate(r.date)+'</div>'
+          : '<div style="font-size:10px;color:#CBD5E1;padding:2px 4px">Kosong = publish langsung</div>') +
+      '</td>' +
+      '<td><input class="cell-input" value="'+esc(r.thumb)+'" '+
+        'placeholder="URL / mm:ss" style="font-size:11px;color:#6B7280" '+
+        'oninput="save('+i+',\'thumb\',this.value)"></td>' +
+      '<td><input class="cell-input" value="'+esc(r.keywords)+'" '+
+        'placeholder="healthy, recipe…" '+
+        'oninput="save('+i+',\'keywords\',this.value)"></td>';
+
+    tb.appendChild(tr);
+
+    const boardEl = document.getElementById('board_'+i);
+    if(boardEl) boardEl.value = r.board || '';
+    const linkEl  = document.getElementById('link_'+i);
+    if(linkEl)  linkEl.value  = r.link  || '';
+  });
+
+  validateAll();
+}
+
+function fmtDate(v){
+  if(!v) return '';
+  const d = new Date(v);
+  if(isNaN(d)) return v;
+  return d.toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+// ── SAVE ──────────────────────────────────────────────────────────────────
+let toastT;
+function save(i, field, val){
+  if(i < 0 || i >= rows.length) return;
+  rows[i][field] = val;
+  persist();
+  validateAll();
+}
+
+function persist(){
+  try{ localStorage.setItem('pl_csv_v3', JSON.stringify(rows)); } catch(e){}
+  const t = document.getElementById('saveToast');
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+}
+
+function toast(msg, dur){
+  const t = document.getElementById('saveToast');
+  document.getElementById('toastMsg').textContent = msg || 'Tersimpan otomatis';
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(function(){ t.classList.remove('show'); document.getElementById('toastMsg').textContent='Tersimpan otomatis'; }, dur||2200);
+}
+
+// ── ADD / DELETE / CLEAR ──────────────────────────────────────────────────
+function addRow(){
+  rows.push(newRow()); persist(); render();
+  setTimeout(function(){
+    const tb = document.getElementById('tableBody');
+    const last = tb.lastElementChild;
+    if(last) last.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }, 80);
+}
+
+function delRow(i){
+  if(!confirm('Hapus baris '+(i+1)+'?')) return;
+  rows.splice(i,1); persist(); render();
+}
+
+function clearAll(){
+  if(rows.length===0){ alert('Tabel sudah kosong.'); return; }
+  if(!confirm('Hapus semua '+rows.length+' baris? Tindakan ini tidak bisa dibatalkan.')) return;
+  rows=[]; persist(); render();
+}
+
+// ── APPLY BOARD ───────────────────────────────────────────────────────────
+function applyBoardAll(){
+  const val = document.getElementById('globalBoard').value.trim();
+  if(!val){ alert('Isi nama board terlebih dahulu.'); return; }
+  if(rows.length===0){ alert('Tidak ada baris.'); return; }
+  if(!confirm('Terapkan board "'+val+'" ke semua '+rows.length+' baris?')) return;
+  rows.forEach(function(r){ r.board=val; });
+  persist(); render(); showNote('boardNote','✓ Board diterapkan ke '+rows.length+' pin');
+}
+
+function applyBoardEmpty(){
+  const val = document.getElementById('globalBoard').value.trim();
+  if(!val){ alert('Isi nama board terlebih dahulu.'); return; }
+  const empty = rows.filter(function(r){ return !r.board||!r.board.trim(); });
+  if(empty.length===0){ alert('Semua baris sudah memiliki board.'); return; }
+  empty.forEach(function(r){ r.board=val; });
+  persist(); render(); showNote('boardNote','✓ Diterapkan ke '+empty.length+' pin kosong');
+}
+
+// ── APPLY LINK ────────────────────────────────────────────────────────────
+function buildUTM(base, campaign, contentPrefix, idx){
+  // Strip existing utm params we'll re-add
+  const u = new URL(base);
+  ['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){ u.searchParams.delete(k); });
+  u.searchParams.set('utm_source','pinterest');
+  u.searchParams.set('utm_medium','pin');
+  if(campaign) u.searchParams.set('utm_campaign', campaign);
+  u.searchParams.set('utm_content', contentPrefix+(idx+1));
+  return u.toString();
+}
+
+function isValidURL(s){
+  try{ new URL(s); return true; } catch(e){ return false; }
+}
+
+function applyLinkAll(){
+  const val = document.getElementById('globalLink').value.trim();
+  if(!val){ alert('Isi URL link terlebih dahulu.'); return; }
+  if(rows.length===0){ alert('Tidak ada baris.'); return; }
+  if(!confirm('Terapkan link ke semua '+rows.length+' baris?')) return;
+  rows.forEach(function(r){ r.link=val; });
+  persist(); render(); showNote('linkNote','✓ Link diterapkan ke '+rows.length+' pin');
+}
+
+function applyLinkEmpty(){
+  const val = document.getElementById('globalLink').value.trim();
+  if(!val){ alert('Isi URL link terlebih dahulu.'); return; }
+  const empty = rows.filter(function(r){ return !r.link||!r.link.trim(); });
+  if(empty.length===0){ alert('Semua baris sudah memiliki link.'); return; }
+  empty.forEach(function(r){ r.link=val; });
+  persist(); render(); showNote('linkNote','✓ Diterapkan ke '+empty.length+' pin kosong');
+}
+
+function clearAllLinks(){
+  if(rows.length===0){ alert('Tidak ada baris.'); return; }
+  const filled = rows.filter(function(r){ return r.link&&r.link.trim(); }).length;
+  if(filled===0){ alert('Semua link sudah kosong.'); return; }
+  if(!confirm('Hapus semua link ('+filled+' baris)?')) return;
+  rows.forEach(function(r){ r.link=''; });
+  persist(); render(); showNote('linkNote','✓ '+filled+' link berhasil dihapus');
+}
+
+function applyUTMLinks(){
+  const base     = document.getElementById('globalLink').value.trim();
+  const campaign = document.getElementById('utmCampaign').value.trim();
+  const prefix   = document.getElementById('utmContent').value;
+  if(!base){ alert('Isi Base URL terlebih dahulu di kolom Destination Link.'); return; }
+  if(!isValidURL(base)){ alert('URL tidak valid. Pastikan dimulai dengan https://'); return; }
+  if(!campaign){ alert('Isi slug kampanye UTM (misal: cargo1, outfit-ideas).'); return; }
+  if(rows.length===0){ alert('Tidak ada baris.'); return; }
+  if(!confirm('Generate UTM unik untuk '+rows.length+' pin?\n\nContoh hasil:\n'+buildUTM(base,campaign,prefix,0))) return;
+  rows.forEach(function(r,i){ r.link = buildUTM(base,campaign,prefix,i); });
+  persist(); render();
+  showNote('linkNote','✓ UTM unik di-generate untuk '+rows.length+' pin');
+  toast('⚡ '+rows.length+' link UTM berhasil di-generate!', 2500);
+}
+
+// Live UTM preview
+function updateUTMPreview(){
+  const base     = document.getElementById('globalLink').value.trim();
+  const campaign = document.getElementById('utmCampaign').value.trim();
+  const prefix   = document.getElementById('utmContent').value;
+  const el = document.getElementById('utmPreview');
+  if(!el) return;
+  if(base && isValidURL(base) && campaign){
+    try{
+      const sample = buildUTM(base, campaign, prefix, 0);
+      const url = new URL(sample);
+      el.textContent = url.search; // show just the query string
+    } catch(e){ el.textContent='URL tidak valid'; }
+  } else {
+    el.textContent = '?utm_source=pinterest&utm_medium=pin&utm_campaign=…&utm_content='+prefix+'1';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  ['globalLink','utmCampaign','utmContent'].forEach(function(id){
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', updateUTMPreview);
+    if(el) el.addEventListener('change', updateUTMPreview);
+  });
+});
+
+
+// ── MERGE ─────────────────────────────────────────────────────────────────
+function openMerge(){
+  document.getElementById('mergeModal').classList.add('open');
+  document.getElementById('mergePreviewWrap').style.display='none';
+  document.getElementById('mergePasteA').value='';
+  document.getElementById('mergePasteB').value='';
+  document.getElementById('mergeStatusA').textContent='';
+  document.getElementById('mergeStatusB').textContent='';
+  const btn=document.getElementById('mergeConfirmBtn');
+  btn.disabled=true;btn.style.opacity='.5';btn.style.cursor='not-allowed';
+}
+function closeMerge(){ document.getElementById('mergeModal').classList.remove('open'); }
+
+// File readers for merge
+['A','B'].forEach(function(slot){
+  document.getElementById('mergeFile'+slot).addEventListener('change',function(){
+    const f=this.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=function(e){
+      document.getElementById('mergePaste'+slot).value=e.target.result;
+      mergeLiveCheck();
+    };
+    r.readAsText(f,'utf-8');
+  });
+});
+
+function parseCSVtoRows(raw){
+  if(!raw||!raw.trim()) return null;
+  const lines=raw.trim().split(/\r?\n/).filter(function(l){ return l.trim(); });
+  if(lines.length<2) return null;
+  const delim=detectDelim(lines[0]);
+  const hdr=parseCSVLine(lines[0],delim).map(function(h){ return h.trim().toLowerCase().replace(/^"|"$/g,''); });
+  const map=buildMap(hdr);
+  const dataRows=[];
+  for(var i=1;i<lines.length;i++){
+    if(!lines[i].trim()) continue;
+    const cols=parseCSVLine(lines[i],delim);
+    const g=function(k){ return map[k]!==-1&&map[k]!==undefined?(cols[map[k]]||'').trim().replace(/^"|"$/g,''):''; };
+    dataRows.push({title:g('title'),desc:g('desc'),media:g('media'),link:g('link'),board:g('board'),date:g('date'),thumb:g('thumb'),keywords:g('keywords')});
+  }
+  return dataRows;
+}
+
+// Placeholders to ignore during merge (treat as empty)
+function isPlaceholder(v){
+  if(!v||!v.trim()) return true;
+  const lv=v.trim().toLowerCase();
+  const phPatterns=[/^\[.+\]$/,/^https?:\/\/example\.com/i,/^\[image \d/i,/^\[article url/i,/^\[pin title\]/i,/^\[pin desc/i,/^\[board name\]/i,/^\[keywords?\]/i];
+  return phPatterns.some(function(p){ return p.test(lv); });
+}
+
+function mergeRowPair(a, b, priority){
+  const result={};
+  ['title','desc','media','link','board','date','thumb','keywords'].forEach(function(f){
+    const av=a[f]||''; const bv=b[f]||'';
+    const aEmpty=isPlaceholder(av); const bEmpty=isPlaceholder(bv);
+    if(!aEmpty&&bEmpty)      result[f]=av;
+    else if(aEmpty&&!bEmpty) result[f]=bv;
+    else if(!aEmpty&&!bEmpty) result[f]=(priority==='A'?av:bv);
+    else result[f]='';
+  });
+  return result;
+}
+
+function mergeLiveCheck(){
+  const rawA=document.getElementById('mergePasteA').value;
+  const rawB=document.getElementById('mergePasteB').value;
+  const btn=document.getElementById('mergeConfirmBtn');
+  const previewWrap=document.getElementById('mergePreviewWrap');
+
+  const rowsA=parseCSVtoRows(rawA);
+  const rowsB=parseCSVtoRows(rawB);
+
+  // Status A
+  const stA=document.getElementById('mergeStatusA');
+  if(!rawA.trim()){ stA.textContent=''; stA.style.color='#9CA3AF'; }
+  else if(!rowsA){ stA.textContent='⚠ Format tidak valid'; stA.style.color='#EF4444'; }
+  else { stA.textContent='✓ '+rowsA.length+' baris terdeteksi'; stA.style.color='#16A34A'; }
+
+  // Status B
+  const stB=document.getElementById('mergeStatusB');
+  if(!rawB.trim()){ stB.textContent=''; stB.style.color='#9CA3AF'; }
+  else if(!rowsB){ stB.textContent='⚠ Format tidak valid'; stB.style.color='#EF4444'; }
+  else { stB.textContent='✓ '+rowsB.length+' baris terdeteksi'; stB.style.color='#16A34A'; }
+
+  if(!rowsA||!rowsB){ previewWrap.style.display='none'; btn.disabled=true;btn.style.opacity='.5';btn.style.cursor='not-allowed'; return; }
+
+  // Build preview
+  const priority=document.querySelector('input[name="mergePriority"]:checked').value;
+  const maxLen=Math.max(rowsA.length,rowsB.length);
+  let filledMedia=0,filledTitle=0,mismatches=rowsA.length!==rowsB.length;
+
+  for(var i=0;i<Math.min(rowsA.length,rowsB.length);i++){
+    const m=mergeRowPair(rowsA[i],rowsB[i],priority);
+    if(m.media&&!isPlaceholder(m.media)) filledMedia++;
+    if(m.title&&!isPlaceholder(m.title)) filledTitle++;
+  }
+
+  const previewEl=document.getElementById('mergePreviewText');
+  let html='<div style="display:flex;gap:16px;flex-wrap:wrap">';
+  html+='<span>📋 CSV A: <strong>'+rowsA.length+'</strong> baris</span>';
+  html+='<span>📋 CSV B: <strong>'+rowsB.length+'</strong> baris</span>';
+  html+='<span>🔀 Hasil: <strong>'+maxLen+'</strong> baris</span>';
+  html+='</div>';
+  if(mismatches) html+='<div style="color:#D97706;margin-top:5px">⚠ Jumlah baris berbeda ('+rowsA.length+' vs '+rowsB.length+'). Baris berlebih akan ditambahkan dengan kolom kosong.</div>';
+  html+='<div style="margin-top:6px;color:#374151">Media URL terisi: <strong>'+filledMedia+'</strong> · Title terisi: <strong>'+filledTitle+'</strong> · Prioritas konflik: <strong>CSV '+priority+'</strong></div>';
+
+  // Sample row
+  if(rowsA.length>0&&rowsB.length>0){
+    const sample=mergeRowPair(rowsA[0],rowsB[0],priority);
+    html+='<div style="margin-top:8px;border-top:1px solid #E5E7EB;padding-top:8px;color:#6B7280">Preview baris 1 setelah merge:</div>';
+    html+='<div style="margin-top:4px;font-size:10.5px;line-height:1.8">';
+    html+='<span style="color:#374151;font-weight:600">Title:</span> '+(sample.title?esc(sample.title.slice(0,70))+'…':'<em style="color:#D1D5DB">kosong</em>')+'<br>';
+    html+='<span style="color:#374151;font-weight:600">Media:</span> '+(sample.media&&!isPlaceholder(sample.media)?'<span style="color:#3B82F6">'+esc(sample.media.slice(0,60))+'…</span>':'<em style="color:#EF4444">kosong/placeholder</em>')+'<br>';
+    html+='<span style="color:#374151;font-weight:600">Link:</span> '+(sample.link&&!isPlaceholder(sample.link)?esc(sample.link.slice(0,60)):'<em style="color:#D1D5DB">kosong</em>');
+    html+='</div>';
+  }
+
+  previewEl.innerHTML=html;
+  previewWrap.style.display='block';
+  btn.disabled=false;btn.style.opacity='1';btn.style.cursor='pointer';
+}
+
+function doMerge(){
+  const rawA=document.getElementById('mergePasteA').value;
+  const rawB=document.getElementById('mergePasteB').value;
+  const rowsA=parseCSVtoRows(rawA)||[];
+  const rowsB=parseCSVtoRows(rawB)||[];
+  const priority=document.querySelector('input[name="mergePriority"]:checked').value;
+  const maxLen=Math.max(rowsA.length,rowsB.length);
+  const emptyRow=function(){ return {title:'',desc:'',media:'',link:'',board:'',date:'',thumb:'',keywords:''}; };
+  const merged=[];
+  for(var i=0;i<maxLen;i++){
+    const a=rowsA[i]||emptyRow();
+    const b=rowsB[i]||emptyRow();
+    merged.push(mergeRowPair(a,b,priority));
+  }
+  if(merged.length===0){ alert('Tidak ada data.'); return; }
+  if(!confirm('Merge '+merged.length+' baris dan ganti data di editor sekarang?')) return;
+  rows=merged; persist(); render(); closeMerge();
+  toast('🔀 '+merged.length+' baris berhasil di-merge!', 2500);
+}
+
+
+let noteTimers = {};
+function showNote(id, msg){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(noteTimers[id]);
+  noteTimers[id] = setTimeout(function(){ el.style.opacity='0'; }, 3000);
+}
+
+// ── VALIDATE ──────────────────────────────────────────────────────────────
+function validateAll(){
+  if(rows.length===0) return;
+  const errs=[];
+  rows.forEach(function(r,i){
+    if(!r.title) errs.push('Baris '+(i+1)+': Title wajib');
+    else if(r.title.length>100) errs.push('Baris '+(i+1)+': Title > 100 karakter');
+    if(!r.media||!/^https?:\/\//i.test(r.media)) errs.push('Baris '+(i+1)+': Media URL tidak valid');
+    if(!r.board||!r.board.trim()) errs.push('Baris '+(i+1)+': Board wajib');
+    if((r.desc||'').length>500) errs.push('Baris '+(i+1)+': Deskripsi > 500');
+  });
+  const bar=document.getElementById('valBar');
+  const msg=document.getElementById('valMsg');
+  if(errs.length){
+    bar.classList.add('show');
+    msg.textContent=errs.slice(0,3).join(' · ')+(errs.length>3?' · +'+(errs.length-3)+' lainnya':'');
+  } else bar.classList.remove('show');
+}
+
+// ── AUTO SCHEDULE ─────────────────────────────────────────────────────────
+function autoSchedule(){
+  const startVal=document.getElementById('startDt').value;
+  const freq=document.getElementById('freqSel').value;
+  if(!startVal){ alert('Isi tanggal & waktu mulai.'); return; }
+  if(!freq){ alert('Pilih frekuensi.'); return; }
+  if(rows.length===0){ alert('Tidak ada baris.'); return; }
+  const slots=FREQ_SLOTS[freq];
+  const perDay=slots.length;
+  const parts=startVal.split('T');
+  const dp=parts[0].split('-').map(Number);
+  const startM=parts[1]?parseInt(parts[1])*60+parseInt(parts[1].split(':')[1]):0;
+  let slotIdx=slots.findIndex(function(m){ return m>=startM; });
+  if(slotIdx===-1) slotIdx=0;
+  const base=new Date(dp[0],dp[1]-1,dp[2]);
+  if(slotIdx===0&&slots[0]<startM) base.setDate(base.getDate()+1);
+  rows.forEach(function(r,i){
+    const total=slotIdx+i;
+    const dayOff=Math.floor(total/perDay);
+    const slotPos=total%perDay;
+    const d=new Date(base);
+    d.setDate(d.getDate()+dayOff);
+    const mm=slots[slotPos];
+    const hh=String(Math.floor(mm/60)).padStart(2,'0');
+    const min=String(mm%60).padStart(2,'0');
+    const y=d.getFullYear();
+    const mo=String(d.getMonth()+1).padStart(2,'0');
+    const dd2=String(d.getDate()).padStart(2,'0');
+    rows[i].date=y+'-'+mo+'-'+dd2+'T'+hh+':'+min+':00';
+  });
+  persist(); render(); toast('⚡ '+rows.length+' jadwal diterapkan!', 2500);
+}
+
+// ── IMPORT ────────────────────────────────────────────────────────────────
+
+// All known aliases per field (lowercase). Order = priority.
+const FIELD_ALIASES = {
+  title:    ['title','judul','pin title','name'],
+  media:    ['media url','media_url','mediaurl','image url','image_url','foto url','url gambar','media','image','foto'],
+  board:    ['pinterest board','pinterest_board','board name','board','papan'],
+  thumb:    ['thumbnail','thumb','cover'],
+  desc:     ['description','desc','deskripsi','caption','body'],
+  link:     ['link','destination link','destination url','url','tautan','artikel url'],
+  date:     ['publish date','publish_date','publishdate','scheduled date','tanggal','publish'],
+  keywords: ['keywords','keyword','tags','tag'],
+};
+
+const FIELD_LABELS = {
+  title:'Title *', media:'Media URL *', board:'Pinterest Board *',
+  thumb:'Thumbnail', desc:'Description', link:'Link',
+  date:'Publish Date', keywords:'Keywords'
+};
+
+const REQUIRED_FIELDS = ['title','media','board'];
+
+// Fuzzy: partial / contains match
+function fuzzyFindCol(hdr, names){
+  // 1. exact match
+  for(var n=0;n<names.length;n++){
+    var i=hdr.indexOf(names[n]);
+    if(i!==-1) return i;
+  }
+  // 2. hdr cell contains any alias
+  for(var h=0;h<hdr.length;h++){
+    for(var n=0;n<names.length;n++){
+      if(hdr[h].includes(names[n]) || names[n].includes(hdr[h])){
+        return h;
+      }
+    }
+  }
+  return -1;
+}
+
+function buildMap(hdr){
+  const map={};
+  Object.keys(FIELD_ALIASES).forEach(function(field){
+    map[field] = fuzzyFindCol(hdr, FIELD_ALIASES[field]);
+  });
+  return map;
+}
+
+// Detect delimiter: comma or semicolon
+function detectDelim(line){
+  const sc = (line.match(/;/g)||[]).length;
+  const cm = (line.match(/,/g)||[]).length;
+  return sc > cm ? ';' : ',';
+}
+
+function parseCSVLine(line, delim){
+  delim = delim || ',';
+  const res=[];let cur='',inQ=false;
+  for(var i=0;i<line.length;i++){
+    const c=line[i];
+    if(c==='"'){ if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ; }
+    else if(c===delim&&!inQ){ res.push(cur);cur=''; }
+    else cur+=c;
+  }
+  res.push(cur);return res;
+}
+
+let _importCache = null; // { lines, map, delim }
+
+function previewMapping(){
+  const raw = document.getElementById('csvPaste').value.trim();
+  const wrap = document.getElementById('mappingWrap');
+  const btn  = document.getElementById('importConfirmBtn');
+  _importCache = null;
+
+  if(!raw){ wrap.style.display='none'; btn.disabled=true; btn.style.opacity='.5'; return; }
+
+  const lines = raw.split(/\r?\n/).filter(function(l){ return l.trim(); });
+  if(lines.length < 2){ wrap.style.display='none'; btn.disabled=true; btn.style.opacity='.5'; return; }
+
+  const delim = detectDelim(lines[0]);
+  const hdr   = parseCSVLine(lines[0], delim).map(function(h){ return h.trim().toLowerCase().replace(/^"|"$/g,''); });
+  const map   = buildMap(hdr);
+
+  // Build preview rows
+  const tbody = document.getElementById('mappingBody');
+  tbody.innerHTML = '';
+  let missRequired = [];
+
+  // Show CSV columns and their mapping
+  const shownFields = new Set();
+  hdr.forEach(function(col, ci){
+    // Find which field this col maps to
+    let matchedField = null;
+    Object.keys(map).forEach(function(f){
+      if(map[f]===ci) matchedField=f;
+    });
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = '1px solid #F1F5F9';
+    const isReq = matchedField && REQUIRED_FIELDS.indexOf(matchedField)!==-1;
+    const statusHtml = matchedField
+      ? '<span style="background:'+(isReq?'#ECFDF5':'#EFF6FF')+';color:'+(isReq?'#16A34A':'#3B82F6')+';border-radius:4px;padding:1px 7px;font-size:10px;font-weight:600">'+(isReq?'✓ Wajib':'✓ Opsional')+'</span>'
+      : '<span style="background:#F9FAFB;color:#CBD5E1;border-radius:4px;padding:1px 7px;font-size:10px">— Diabaikan</span>';
+    tr.innerHTML =
+      '<td style="padding:6px 10px;color:#374151;font-weight:500">'+esc(col)+'</td>'+
+      '<td style="padding:6px 4px;color:#CBD5E1;text-align:center">→</td>'+
+      '<td style="padding:6px 10px;color:'+(matchedField?'#1F2937':'#CBD5E1')+'">'+(matchedField?FIELD_LABELS[matchedField]:'—')+'</td>'+
+      '<td style="padding:6px 10px">'+statusHtml+'</td>';
+    tbody.appendChild(tr);
+    if(matchedField) shownFields.add(matchedField);
+  });
+
+  // Show fields in editor that have NO matching CSV column
+  Object.keys(FIELD_LABELS).forEach(function(f){
+    if(!shownFields.has(f)){
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid #F1F5F9';
+      tr.style.background = '#FAFAFA';
+      const isReq = REQUIRED_FIELDS.indexOf(f)!==-1;
+      if(isReq) missRequired.push(FIELD_LABELS[f]);
+      tr.innerHTML =
+        '<td style="padding:6px 10px;color:#D1D5DB;font-style:italic">(tidak ada di CSV)</td>'+
+        '<td style="padding:6px 4px;color:#E5E7EB;text-align:center">→</td>'+
+        '<td style="padding:6px 10px;color:#9CA3AF">'+FIELD_LABELS[f]+'</td>'+
+        '<td style="padding:6px 10px"><span style="background:'+(isReq?'#FFF7ED':'#F9FAFB')+';color:'+(isReq?'#D97706':'#CBD5E1')+';border-radius:4px;padding:1px 7px;font-size:10px;font-weight:600">'+(isReq?'⚠ Kosong':'— Kosong')+'</span></td>';
+      tbody.appendChild(tr);
+    }
+  });
+
+  const noteEl = document.getElementById('mappingNote');
+  const dataCount = lines.length - 1;
+  if(missRequired.length){
+    noteEl.innerHTML = '⚠ Kolom wajib tidak ditemukan: <strong>'+missRequired.join(', ')+'</strong>. Field ini akan kosong — bisa diisi manual setelah import. <strong>'+dataCount+' baris</strong> siap diimport.';
+    noteEl.style.color = '#D97706';
+  } else {
+    noteEl.innerHTML = '✓ Semua kolom wajib terdeteksi. <strong>'+dataCount+' baris</strong> siap diimport.';
+    noteEl.style.color = '#16A34A';
+  }
+
+  wrap.style.display = 'block';
+  _importCache = { lines: lines, map: map, delim: delim };
+  btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer';
+}
+
+function openImport(){
+  document.getElementById('importModal').classList.add('open');
+  _importCache = null;
+  document.getElementById('mappingWrap').style.display='none';
+  const btn = document.getElementById('importConfirmBtn');
+  btn.disabled=true; btn.style.opacity='.5'; btn.style.cursor='not-allowed';
+}
+
+function closeImport(){
+  document.getElementById('importModal').classList.remove('open');
+  document.getElementById('csvPaste').value='';
+  document.getElementById('mappingWrap').style.display='none';
+  _importCache=null;
+}
+
+document.getElementById('fileInput').addEventListener('change',function(){
+  const f=this.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=function(e){
+    document.getElementById('csvPaste').value=e.target.result;
+    previewMapping();
+  };
+  r.readAsText(f,'utf-8');
+});
+
+function doImport(){
+  if(!_importCache){ previewMapping(); if(!_importCache) return; }
+  const { lines, map, delim } = _importCache;
+  const newRows=[];
+  for(var i=1;i<lines.length;i++){
+    if(!lines[i].trim()) continue;
+    const cols=parseCSVLine(lines[i], delim);
+    const g=function(k){ return map[k]!==-1&&map[k]!==undefined?(cols[map[k]]||'').trim().replace(/^"|"$/g,''):''; };
+    newRows.push({title:g('title'),desc:g('desc'),media:g('media'),link:g('link'),board:g('board'),date:g('date'),thumb:g('thumb'),keywords:g('keywords')});
+  }
+  if(newRows.length===0){ alert('Tidak ada data yang bisa diimport.'); return; }
+  if(confirm('Import '+newRows.length+' baris? Data saat ini akan diganti.')){
+    rows=newRows; persist(); render(); closeImport();
+    toast('📂 '+newRows.length+' baris berhasil diimport', 2500);
+  }
+}
+
+function findCol(hdr,names){ return fuzzyFindCol(hdr,names); }
+
+
+// ── EXPORT ────────────────────────────────────────────────────────────────
+function exportCSV(){
+  if(rows.length===0){ alert('Tidak ada data untuk diekspor.'); return; }
+  const errs=rows.filter(function(r){ return !r.title||!r.media||!/^https?:\/\//i.test(r.media)||!r.board; });
+  if(errs.length&&!confirm('Ada '+errs.length+' baris belum lengkap. Lanjutkan export?')) return;
+  const hdrs=['Title','Media URL','Pinterest board','Thumbnail','Description','Link','Publish date','Keywords'];
+  const lines=[hdrs.join(',')];
+  rows.forEach(function(r){
+    const vals=[r.title,r.media,r.board,r.thumb,r.desc,r.link,r.date,r.keywords];
+    lines.push(vals.map(function(v){ return '"'+(v||'').replace(/"/g,'""')+'"'; }).join(','));
+  });
+  const blob=new Blob([lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='pinterest_bulk_upload.csv';
+  a.click();
+  toast('⬇ CSV berhasil diekspor!', 2200);
+}
+
+// ── THEME ─────────────────────────────────────────────────────────────────
+let dark=false;
+function toggleTheme(){
+  dark=!dark;
+  document.body.style.background=dark?'#0F172A':'#F4F6FA';
+  document.querySelectorAll('table,.top-header,.sub-header,.tool-section,.tool-bar,.modal').forEach(function(el){
+    el.style.background=dark?'#1E293B':'';
+    el.style.color=dark?'#F1F5F9':'';
+    el.style.borderColor=dark?'#334155':'';
+  });
+  document.querySelectorAll('.cell-input').forEach(function(el){
+    el.style.color=dark?'#F1F5F9':'';
+  });
+  document.getElementById('themeIco').textContent=dark?'☀️':'🌙';
+  document.getElementById('themeLabel').textContent=dark?'Light':'Dark';
+}
+
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
